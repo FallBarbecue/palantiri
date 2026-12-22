@@ -1,0 +1,79 @@
+# Ayarlar kurulum.sh tarafından oluşturulan .env dosyasından okunur.
+# Konteyner kayıtları (docker compose logs) en fazla 3 × 5 MB yer kaplar.
+x-kayit: &kayit
+  driver: json-file
+  options:
+    max-size: "5m"
+    max-file: "3"
+
+services:
+  sohbet:
+    build: .
+    container_name: sesli-sohbet
+    restart: unless-stopped
+    # Sadece Pi'nin kendisine açık; dışarıya Cloudflare tüneli ya da Tailscale açıyor
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    logging: *kayit
+    environment:
+      - TZ=${TZ:-Europe/Istanbul}
+      - UYGULAMA_ADI=${UYGULAMA_ADI:-}
+      - TURN_URL=${TURN_URL:-}
+      - TURN_SECRET=${TURN_SECRET:-}
+      - CF_TURN_KEY_ID=${CF_TURN_KEY_ID:-}
+      - CF_TURN_API_TOKEN=${CF_TURN_API_TOKEN:-}
+      - METERED_URL=${METERED_URL:-}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-465}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - SMTP_GONDEREN=${SMTP_GONDEREN:-}
+      - EPOSTA_KONSOL=${EPOSTA_KONSOL:-}
+    volumes:
+      - veri:/app/data
+
+  # Cloudflare Tunnel: alan adını (ör. ses.alanadin.com) bu uygulamaya bağlar.
+  # Modemde port açmaya gerek yok; bağlantıyı Pi dışarıya doğru kurar.
+  # Cloudflare panelinde yayın adresinin hedefi:  http://sohbet:3000
+  tunel:
+    image: cloudflare/cloudflared:latest
+    container_name: sesli-sohbet-tunel
+    restart: unless-stopped
+    profiles: ["cloudflare"]
+    logging: *kayit
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${CF_TUNNEL_TOKEN:-}
+    depends_on:
+      - sohbet
+
+  # Ses aktarma (TURN) sunucusu: iki taraf doğrudan bağlanamazsa ses Pi üzerinden geçer.
+  # Sadece Tailscale adresinde dinler, internete açık değildir.
+  turn:
+    image: coturn/coturn:latest
+    container_name: sesli-sohbet-turn
+    restart: unless-stopped
+    network_mode: host
+    profiles: ["turn"]
+    logging: *kayit
+    command:
+      - -n
+      - --listening-ip=${TS_IP}
+      - --relay-ip=${TS_IP}
+      - --listening-port=3478
+      - --min-port=49160
+      - --max-port=49200
+      - --use-auth-secret
+      - --static-auth-secret=${TURN_SECRET}
+      - --realm=sesli-sohbet
+      - --fingerprint
+      - --no-cli
+      - --no-tls
+      - --no-dtls
+      - --no-multicast-peers
+      - --user-quota=12
+      - --total-quota=60
+      - --log-file=stdout
+
+volumes:
+  veri:

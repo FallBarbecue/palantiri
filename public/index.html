@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title></title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='3' width='10' height='10' transform='rotate(45 8 8)' fill='%23ff6b1a'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#121722">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="uygulama" id="uygulama">
+    <!-- Sol: kanallar + kullanıcı paneli -->
+    <aside class="yan">
+      <div class="sunucu-baslik"><span id="uygAd"></span>
+        <button class="ikon-btn yonetim-btn gizli" id="btnYonetim" title="Yönetim paneli"></button>
+      </div>
+      <div class="kanallar" id="kanallar"></div>
+      <div id="sesBaglanti"></div>
+      <div class="kullanici-panel" id="kullaniciPanel"></div>
+    </aside>
+
+    <!-- Orta: açık sohbet (oda ya da özel mesaj) + sesteysen konuşanlar -->
+    <main class="orta" id="orta"></main>
+
+    <!-- Sağ: tüm kullanıcılar -->
+    <aside class="uyeler-paneli sag-sutun">
+      <div id="klimaAlan" class="klima-alan"></div>
+      <div id="uyeler" class="uye-listesi"></div>
+      <div id="tabelaAlan" class="tabela-alan"></div>
+    </aside>
+  </div>
+
+  <div id="sesler" hidden></div>
+  <div class="bildirimler" id="bildirimler"></div>
+  <div id="katman"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

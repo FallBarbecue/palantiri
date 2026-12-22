@@ -1,0 +1,17 @@
+{
+  "name": "sesli-sohbet",
+  "version": "3.2.1",
+  "description": "Discord benzeri sesli sohbet: kullanıcı girişi, odalar, çok kişili WebRTC ses",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "nodemailer": "^10.6.7",
+    "socket.io": "^4.8.1"
+  }
+}
